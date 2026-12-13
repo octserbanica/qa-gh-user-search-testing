@@ -1,6 +1,4 @@
-
-pytest
-selenium
-requests
-webdriver-manager
-pytest-html
+pytest>=8.0
+selenium>=4.11
+requests>=2.31
+pytest-html>=4.1

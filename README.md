@@ -1,55 +1,48 @@
+# GitHub User Search: Selenium UI + API Test Automation
 
-# GitHub User Search – QA Automation Demo
+[![QA Tests](https://github.com/octserbanica/qa-gh-user-search-testing/actions/workflows/ci.yml/badge.svg)](https://github.com/octserbanica/qa-gh-user-search-testing/actions/workflows/ci.yml)
 
-This project demonstrates **UI and API automation testing** using Python and Pytest.
+UI and API test automation for the [GitHub User Search](https://gh-users-search.netlify.app/) web app and the
+GitHub REST API behind it, built with Python, Pytest, Selenium and requests.
 
-Test target:
-https://gh-users-search.netlify.app/
+## What it covers
 
-## Features
+**UI (Selenium, Page Object Model, explicit waits)**
+- Searching a valid user shows the right profile
+- Each search uses the app's GitHub API quota; an empty search does not
+- Unknown user: the page stays usable for the next search
+- Two real defects in the app, kept as `xfail` with the reason (see below)
 
-• Selenium UI automation  
-• API testing with Requests  
-• Page Object Model design  
-• Negative testing  
-• Error validation  
-• HTML test reports  
-• CI pipeline with GitHub Actions  
+**API (requests)**
+- User lookup, response fields and types, case-insensitive usernames
+- Repos endpoint page size, rate-limit headers
+- 404 handling for unknown users and invalid username formats
 
-## Tech Stack
+## Defects found in the app
 
-Python  
-Pytest  
-Selenium  
-Requests  
-pytest-html  
+| Check | Expected | Actual |
+|---|---|---|
+| Search for a user that does not exist | An error message | No message; the previous profile stays on screen |
+| User without a Twitter account | No handle shown | Shown as `@john doe` |
 
-## Project Structure
+## Run it
 
-qa-gh-user-search-testing
-│
-├── tests
-│   ├── ui
-│   └── api
-│
-├── pages
-├── utils
-├── fixtures
-├── reports
-│
-├── requirements.txt
-├── pytest.ini
-
-## Run Tests
-
-Install dependencies
-
+```bash
 pip install -r requirements.txt
+pytest                 # all tests, HTML report in reports/report.html
+pytest -m api          # API only
+HEADED=1 pytest -m ui  # watch the browser (Windows: set HEADED=1)
+```
 
-Run tests
+Chrome must be installed; Selenium Manager downloads the matching driver automatically.
+CI runs on every push and weekly, and uploads the HTML report as a build artifact.
 
-pytest
+## Structure
 
-Example output:
-
-5 passed in 3.12s
+```
+pages/        Page object for the search page
+utils/        GitHub API client
+tests/ui/     Selenium tests
+tests/api/    API tests
+.github/      CI pipeline
+```
